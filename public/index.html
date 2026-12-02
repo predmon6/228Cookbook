@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hands-Free Cookbook</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-view="browse">
+    <!-- ============ Top bar ============ -->
+    <header class="topbar">
+      <button class="brand" id="home-btn" title="Home">
+        <span class="brand-mark" aria-hidden="true">🍳</span>
+        <span>Cookbook</span>
+      </button>
+      <form class="search" id="search-form" role="search">
+        <input id="search-input" type="search" placeholder="Search Budget Bytes…" autocomplete="off" />
+        <button type="submit">Search</button>
+      </form>
+      <div class="topbar-actions">
+        <button class="chip" id="help-btn" title="Gesture guide (?)">✋ Gestures</button>
+      </div>
+    </header>
+
+    <!-- ============ Browse view ============ -->
+    <main id="browse" class="view">
+      <section id="results" class="results" hidden>
+        <div class="shelf-head">
+          <h2 id="results-title">Results</h2>
+          <button class="link" id="clear-search">Back to home</button>
+        </div>
+        <div class="grid" id="results-grid"></div>
+      </section>
+      <div id="shelves"></div>
+      <p class="loading" id="home-loading">Loading recipes from Budget Bytes…</p>
+    </main>
+
+    <!-- ============ Cook view ============ -->
+    <main id="cook" class="view" hidden>
+      <div class="cook-head">
+        <button class="back" id="back-btn" title="Back to recipes (👎)">← Recipes</button>
+        <div class="cook-title">
+          <h1 id="recipe-title"></h1>
+          <p id="recipe-meta" class="meta"></p>
+        </div>
+      </div>
+      <div class="cook-body">
+        <article class="step-card" id="step-card" aria-live="polite">
+          <div class="step-top">
+            <span class="step-count" id="step-count"></span>
+            <span class="step-section" id="step-section"></span>
+          </div>
+          <p class="step-text" id="step-text"></p>
+          <button class="timer-suggest" id="timer-suggest" hidden></button>
+          <div class="step-nav">
+            <button id="prev-btn">👈 Back</button>
+            <button id="next-btn" class="primary">Next 👉</button>
+          </div>
+        </article>
+        <aside class="ingredients">
+          <h2>Ingredients <span id="servings" class="meta"></span></h2>
+          <ul id="ingredient-list"></ul>
+          <a id="source-link" class="link" target="_blank" rel="noopener">View on Budget Bytes ↗</a>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ============ Always-visible HUD ============ -->
+    <footer class="hud" id="hud">
+      <section class="hud-progress" id="hud-progress">
+        <div class="hud-label">
+          <span id="progress-label">No recipe in progress</span>
+          <strong id="progress-pct"></strong>
+        </div>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+      </section>
+
+      <section class="hud-timer" id="hud-timer" data-state="idle">
+        <div class="lcd" id="timer-display">00:00</div>
+        <div class="timer-buttons">
+          <button id="t-minus" title="−1 min (-)">−1</button>
+          <button id="t-toggle" title="Start / pause (Space, 🖐)">Start</button>
+          <button id="t-plus" title="+1 min (+, ✌️)">+1</button>
+          <button id="t-reset" title="Reset (R)">Reset</button>
+        </div>
+      </section>
+
+      <section class="hud-cam">
+        <div class="cam-box" id="cam-box" data-attn="off">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="cam-off" id="cam-off">Camera off</div>
+        </div>
+        <div class="gesture-readout">
+          <div class="pose">
+            <svg class="hold-ring" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="17" class="ring-bg" />
+              <circle cx="20" cy="20" r="17" class="ring-fg" id="hold-ring" />
+            </svg>
+            <span id="pose-icon">·</span>
+          </div>
+          <div class="gesture-text">
+            <span id="gesture-status">Starting camera…</span>
+            <span id="last-action" class="meta"></span>
+          </div>
+          <button class="chip small" id="cam-toggle" title="Camera on/off (C)">Pause cam</button>
+        </div>
+      </section>
+    </footer>
+
+    <!-- ============ Gesture guide ============ -->
+    <dialog id="help" class="sheet">
+      <h2>Gestures</h2>
+      <p class="meta">Hold a pose for a moment until the ring fills. After each action there's a one-second pause before the next gesture counts.</p>
+      <div class="help-cols">
+        <div>
+          <h3>Choosing a recipe</h3>
+          <dl>
+            <dt>☝️ Point left / right / up / down</dt><dd>Move the highlight</dd>
+            <dt>👍 Thumbs up</dt><dd>Open the highlighted recipe</dd>
+            <dt>👎 Thumbs down</dt><dd>Back to home</dd>
+            <dt>✊ Fist</dt><dd>Read the recipe name aloud</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Cooking</h3>
+          <dl>
+            <dt>☝️ Point right / left</dt><dd>Next / previous step</dd>
+            <dt>☝️ Point up / down</dt><dd>Scroll ingredients</dd>
+            <dt>👍 Thumbs up</dt><dd>Set the timer this step mentions</dd>
+            <dt>👎 Thumbs down</dt><dd>Back to recipes (progress is saved)</dd>
+            <dt>✊ Fist</dt><dd>Read the step aloud (again to stop)</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Timer (anywhere)</h3>
+          <dl>
+            <dt>🖐 Open palm</dt><dd>Start / pause (or silence the alarm)</dd>
+            <dt>✌️ Peace sign</dt><dd>Add a minute (keep holding to add more)</dd>
+          </dl>
+        </div>
+      </div>
+      <h3>Keyboard</h3>
+      <p class="meta">Arrows move · Enter opens · Esc goes back · Space start/pause · + / − minutes · R reset timer · V read aloud · S suggested timer · C camera · ? this guide</p>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </dialog>
+
+    <!-- ============ Attention training ============ -->
+    <dialog id="trainer" class="sheet">
+      <h2>Train attention</h2>
+      <p class="meta" id="train-intro">
+        The cookbook only listens to gestures when you're facing the screen, so a wave while you're stirring
+        doesn't flip the page. Teach it what "looking" and "not looking" are for you, right where you'll cook.
+      </p>
+      <div class="train-stage">
+        <div class="train-cam"><video id="train-video" playsinline muted></video></div>
+        <div class="train-steps">
+          <p class="train-prompt" id="train-prompt">Press Start when you're in your cooking spot.</p>
+          <div class="train-bar"><div id="train-fill"></div></div>
+          <p class="meta" id="train-note"></p>
+        </div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="attn-enabled" /> Only accept gestures while I'm looking at the screen</label>
+      <div class="sheet-actions">
+        <button id="train-reset" class="link">Forget my training</button>
+        <button id="train-cancel">Close</button>
+        <button id="train-start" class="primary">Start</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
